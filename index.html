@@ -272,12 +272,12 @@ const P={
 };
 /* shared content builders (used by OS windows and classic view) */
 const B={
- about(){return `<h3>${D.name}</h3><p><b>${D.status}.</b> ${D.tagline}</p>
+ about(c){return `${c?'':`<h3>${D.name}</h3><p><b>${D.status}.</b> ${D.tagline}</p>`}
  <div>${D.stats.map(s=>`<span class="stat95"><b>${s.n}</b>${s.l}</span>`).join('')}</div>
  ${D.about.map(([h,p])=>`<p><b>${h}:</b> ${p}</p>`).join('')}
  <p style="margin-top:8px"><b>Education:</b> ${D.edu}</p>`},
  skills(){return D.skills.map(([,h,l])=>`<p style="margin-bottom:2px"><b>${h}</b></p><div style="margin-bottom:10px">${l.map(x=>`<span class="chip95">${x}</span>`).join('')}</div>`).join('')},
- projects(){return D.projects.map(p=>`<div class="proj95"><h4>${p.t} <span class="b95 b">${p.cat}</span></h4><p>${p.o}</p><ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul><div>${p.tech.map(x=>`<span class="chip95">${x}</span>`).join('')}</div><p class="ph95" style="margin-top:6px">Outcome: ${p.out}</p></div>`).join('')},
+ projects(){return D.projects.map(p=>`<div class="proj95"><h4>${p.t} <span class="b95 b">${p.cat}</span></h4><p>${p.o}</p><ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul><div>${p.tech.map(x=>`<span class="chip95">${x}</span>`).join('')}</div><p class="ph95" style="margin-top:6px">${p.out}</p></div>`).join('')},
  certs(){return `<p style="font-size:12px;color:#555">Green = earned. Others are studies in progress, not credentials.</p>`+D.certs.map(c=>`<div class="proj95"><h4>${c.n} <span class="b95 ${c.earned?'g':'b'}">${c.s}</span></h4><p>${c.d}</p>${c.earned?`<p class="ph95">[Add Credly verification link]</p>`:''}</div>`).join('')+`<p><b>Education:</b> ${D.edu}</p><h4 style="margin:12px 0 6px">Achievements <span class="b95 a">placeholders</span></h4>`+D.achievements.map(a=>`<div class="proj95"><h4 class="ph95">${a.t}</h4><p class="ph95">${a.d}</p></div>`).join('')},
  exp(){return D.exp.map(e=>`<div class="proj95"><h4 class="${e.r.startsWith('[')?'ph95':''}">${e.r} ${e.now?'<span class="b95 g">current</span>':''}</h4><p style="color:#555">${e.w}</p><p class="${e.d.startsWith('[')?'ph95':''}">${e.d}</p></div>`).join('')+`<h4 style="margin:12px 0 6px">Recommendations <span class="b95 a">placeholders</span></h4>`+D.recs.map(r=>`<div class="proj95"><p class="ph95">&ldquo;${r.q}&rdquo;</p><p class="ph95"><b>${r.w}</b></p></div>`).join('')},
  route(){return `<p style="font-size:12px;color:#555">The career route: from help desk toward cloud engineering. Blue = current position.</p><div class="route95">${D.route.map((r,i)=>`${i?'<span class="rarr95">&#9656;</span>':''}<div class="rnode95 ${r.lit?'lit':''} ${r.goal?'goal':''}"><b>${r.h}</b><br>${r.d}</div>`).join('')}</div>`},
@@ -359,7 +359,6 @@ function mailSend(e){e.preventDefault();const f=e.target;
  f.querySelector('#cfmsg').textContent='Your email app should open with the message ready.'}
 /* desktop icons */
 const ICONS=[...WINS.map(w=>({id:w.id,t:w.t.split(' - ')[0],icon:w.icon})),
- {id:'bin2',t:'Recycle Bin',icon:'bin',win:'bin'},
  {id:'cv',t:'CV.DOC',icon:'floppy',href:D.cv},
  {id:'li',t:'LinkedIn',icon:'li',href:D.linkedin},
  {id:'gh',t:'GitHub',icon:'gh',href:D.github}];
@@ -377,9 +376,6 @@ $('icons').querySelectorAll('.ico').forEach(b=>{
 /* start menu */
 const SMI=[...WINS.map(w=>({t:w.t.split(' - ')[0],icon:w.icon,act:()=>openWin(w.id)})),
  {t:'CV.DOC',icon:'floppy',act:()=>{if(D.cv!=='#')open(D.cv,'_blank','noopener')}},
- {t:'MS-DOS Prompt',icon:'term',act:()=>openWin('term')},
- {t:'Network Neighborhood',icon:'net',act:()=>openWin('net')},
- {t:'Recycle Bin',icon:'bin',act:()=>openWin('bin')},
  {hr:1},
  {t:'Classic view (for recruiters)',icon:'pc',act:()=>setMode('classic')},
  {t:'Shut Down...',icon:'shut',act:shutDown}];
@@ -414,13 +410,13 @@ $('retrobtn').onclick=()=>setMode('os');
  <p style="margin-top:10px;color:#555;font-size:13px">${D.status}</p></div>`;
  $('cbrand').textContent=D.short;
  $('cwrap').innerHTML=hero
-  +sec('about','About',B.about(),'The readable version of My Computer.')
-  +sec('certs','Certifications & Education',B.certs(),'Green = earned; others in progress. Placeholders are clearly marked.')
+  +sec('about','About',B.about(1),'The readable version of My Computer.')
+  +sec('certs','Certifications & Education',B.certs(),'')
   +sec('skills','Technical skills',B.skills(),'')
-  +sec('projects','Featured projects',B.projects(),'Edit DATA.projects in the script to add or change projects.')
+  +sec('projects','Featured projects',B.projects(),'')
   +sec('exp','Professional experience',B.exp(),'')
   +sec('route','Learning journey',B.route(),'')
-  +sec('contact','Contact',B.contact(),'Open to IT Support, Network Engineering, Cloud Engineering and Cloud Security opportunities.')
+  +sec('contact','Contact',B.contact(),'')
   +`<p style="text-align:center;color:#777;font-size:12px;margin-top:26px">© ${new Date().getFullYear()} ${D.name} · booted with AlsaidOS 95 · help desk &#8594; network &#8594; cloud</p>`;
  const f=$('cwrap').querySelector('#cform');if(f)f.onsubmit=mailSend;
 })();
