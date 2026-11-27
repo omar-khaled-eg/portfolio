@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Omar Khaled Mohamed Alsaid | IT Support Specialist & Aspiring Cloud Engineer</title>
@@ -1029,7 +1030,19 @@ function boot3D(){
  if(/autoboot/.test(location.search))setTimeout(()=>powerOn(),1600);
 }
 function glSupport(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}}
-function loadThree(cb){const s2=document.createElement('script');s2.src='three.min.js';s2.onload=function(){if(!finished)cb()};s2.onerror=function(){textBoot()};document.head.appendChild(s2)}
+function loadThree(cb){
+ let done=false;
+ function ok(){if(done)return;done=true;if(!finished)cb()}
+ function fail(){if(done)return;done=true;textBoot()}
+ const s2=document.createElement('script');s2.src='three.min.js';
+ s2.onload=ok;
+ s2.onerror=function(){
+  const s3=document.createElement('script');
+  s3.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s3.onload=ok;s3.onerror=fail;document.head.appendChild(s3);
+ };
+ document.head.appendChild(s2);
+}
 /* choose the path */
 if(/[?&]os\b/.test(location.search)){finishIntro('os')}
 else if(RM||smallScreen){finishIntro('classic')}
